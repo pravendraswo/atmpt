@@ -1,0 +1,65 @@
+@model IEnumerable<MicrosoftToysShop.Models.Product>
+@{
+    ViewData["Title"] = "Products";
+    var categories = ViewBag.Categories as List<string>;
+    var selectedCategory = ViewBag.SelectedCategory as string;
+}
+
+<h1>Our Products</h1>
+
+<!-- Category Filter -->
+<div class="mb-3">
+    <h5>Filter by Category:</h5>
+    <a href="@Url.Action("Index")" class="btn @(string.IsNullOrEmpty(selectedCategory) ? "btn-primary" : "btn-outline-primary") me-2">All Products</a>
+    @if (categories != null)
+    {
+        @foreach (var category in categories)
+        {
+            <a href="@Url.Action("Index", new { category = category })" 
+               class="btn @(category == selectedCategory ? "btn-primary" : "btn-outline-primary") me-2 mb-2">@category</a>
+        }
+    }
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+<!-- Products Grid -->
+<div class="row">
+    @foreach (var product in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 250px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@product.Name</h5>
+                    <p class="card-text">@product.Description.Substring(0, Math.Min(80, product.Description.Length))...</p>
+                    <p class="card-text">
+                        <strong>$@product.Price.ToString("F2")</strong>
+                        <small class="text-muted">(@product.Stock in stock)</small>
+                    </p>
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="btn btn-primary">View Details</a>
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <button type="submit" class="btn btn-success">Add to Cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h4>No products found</h4>
+        <p>No products match your current filter. Please try a different category.</p>
+    </div>
+}

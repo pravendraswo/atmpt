@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Order Success";
+}
+
+<div class="text-center">
+    <div class="alert alert-success">
+        <h1 class="display-4">🎉 Order Placed Successfully!</h1>
+        <p class="lead">Thank you for your order. Your Microsoft toys will be shipped soon!</p>
+    </div>
+    
+    <div class="mt-4">
+        <h3>What's Next?</h3>
+        <p>You will receive an email confirmation shortly with your order details and tracking information.</p>
+    </div>
+    
+    <div class="mt-4">
+        <a href="@Url.Action("Index", "Products")" class="btn btn-primary btn-lg me-2">Continue Shopping</a>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-lg">Back to Home</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-info mt-3">
+        @TempData["Success"]
+    </div>
+}

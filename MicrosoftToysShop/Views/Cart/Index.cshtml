@@ -1,0 +1,74 @@
+@model MicrosoftToysShop.Models.Cart
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1>Shopping Cart</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (Model.Items.Any())
+{
+    <div class="row">
+        <div class="col-md-8">
+            @foreach (var item in Model.Items)
+            {
+                <div class="cart-item">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <img src="@item.ImageUrl" alt="@item.ProductName" class="img-fluid" style="height: 80px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-4">
+                            <h5>@item.ProductName</h5>
+                            <p class="text-muted">$@item.Price.ToString("F2") each</p>
+                        </div>
+                        <div class="col-md-3">
+                            <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <div class="input-group">
+                                    <input type="number" name="quantity" value="@item.Quantity" min="0" class="form-control quantity-input" onchange="this.form.submit()">
+                                    <span class="input-group-text">qty</span>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-2">
+                            <strong>$@item.Total.ToString("F2")</strong>
+                        </div>
+                        <div class="col-md-1">
+                            <a href="@Url.Action("RemoveFromCart", new { productId = item.ProductId })" class="btn btn-danger btn-sm">Remove</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p>Total Items: <strong>@Model.TotalItems</strong></p>
+                    <p>Total Amount: <strong>$@Model.TotalAmount.ToString("F2")</strong></p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Checkout")" class="btn btn-primary btn-lg">Proceed to Checkout</a>
+                        <a href="@Url.Action("Index", "Products")" class="btn btn-secondary">Continue Shopping</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h4>Your cart is empty</h4>
+        <p>Start shopping to add items to your cart.</p>
+        <a href="@Url.Action("Index", "Products")" class="btn btn-primary">Start Shopping</a>
+    </div>
+}
